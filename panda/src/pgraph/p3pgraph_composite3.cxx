@@ -2,6 +2,7 @@
 #include "lensNode.cxx"
 #include "light.cxx"
 #include "lightAttrib.cxx"
+#include "lightProbeGrid.cxx"
 #include "lightRampAttrib.cxx"
 #include "loader.cxx"
 #include "loaderFileType.cxx"

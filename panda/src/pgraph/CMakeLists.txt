@@ -46,6 +46,7 @@ set(P3PGRAPH_HEADERS
   lensNode.I lensNode.h
   light.I light.h
   lightAttrib.I lightAttrib.h
+  lightProbeGrid.h
   lightRampAttrib.I lightRampAttrib.h
   loader.I loader.h
   loaderFileType.h
@@ -148,6 +149,7 @@ set(P3PGRAPH_SOURCES
   lensNode.cxx
   light.cxx
   lightAttrib.cxx
+  lightProbeGrid.cxx
   lightRampAttrib.cxx
   loader.cxx
   loaderFileType.cxx

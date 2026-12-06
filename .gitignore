@@ -44,6 +44,7 @@ vgcore.*
 
 # CMake
 /build/
+/build-cmake/
 CMakeCache.txt
 CMakeFiles/
 CMakeScripts/
