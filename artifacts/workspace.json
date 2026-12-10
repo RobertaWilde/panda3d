@@ -1,0 +1,17 @@
+{
+  "root": "/home/dev/feedback/uid76668",
+  "B": "/home/dev/feedback/uid76668",
+  "sha": "5389ced33713b4b38f94d63fd37fc88dd062aa40",
+  "wslDistro": "Ubuntu-26.04",
+  "source": {
+    "owner": "panda3d",
+    "repo": "panda3d",
+    "sha": "5389ced33713b4b38f94d63fd37fc88dd062aa40"
+  },
+  "fork": {
+    "owner": "RobertaWilde",
+    "repo": "panda3d",
+    "cloneUrl": "https://github.com/RobertaWilde/panda3d.git"
+  },
+  "at": "2026-12-09T23:35:00.783Z"
+}

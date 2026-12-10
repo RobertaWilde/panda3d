@@ -11,5 +11,6 @@
 #include "animChannelScalarTable.cxx"
 #include "animControl.cxx"
 #include "animControlCollection.cxx"
+#include "animEventScheduler.cxx"
 #include "animGroup.cxx"
 

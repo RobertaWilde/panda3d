@@ -11,7 +11,9 @@ set(P3CHAN_HEADERS
   animChannelScalarTable.I animChannelScalarTable.h
   animControl.I
   animControl.h animControlCollection.I
-  animControlCollection.h animGroup.I animGroup.h
+  animControlCollection.h
+  animEventScheduler.I animEventScheduler.h
+  animGroup.I animGroup.h
   animPreloadTable.I animPreloadTable.h
   auto_bind.h
   bindAnimRequest.I bindAnimRequest.h
@@ -39,7 +41,9 @@ set(P3CHAN_SOURCES
   animChannelScalarDynamic.cxx
   animChannelScalarTable.cxx
   animControl.cxx
-  animControlCollection.cxx animGroup.cxx
+  animControlCollection.cxx
+  animEventScheduler.cxx
+  animGroup.cxx
   animPreloadTable.cxx
   auto_bind.cxx
   bindAnimRequest.cxx

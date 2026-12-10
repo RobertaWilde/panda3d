@@ -21,6 +21,7 @@
 #include "animChannelScalarTable.h"
 #include "animChannelScalarDynamic.h"
 #include "animControl.h"
+#include "animEventScheduler.h"
 #include "animGroup.h"
 #include "animPreloadTable.h"
 #include "bindAnimRequest.h"
@@ -101,6 +102,15 @@ PRC_DESC("This specifies the priority assign to an asynchronous bind "
          "model loads).  A higher number here makes the animations "
          "load sooner."));
 
+ConfigVariableInt anim_event_queue_limit
+("anim-event-queue-limit", 4096,
+ PRC_DESC("The default hard cap on the number of fired events that an "
+          "AnimEventScheduler will queue up for polling.  Events fired "
+          "while the queue is full are dropped (and counted by "
+          "AnimEventScheduler::get_num_dropped_events()), which protects "
+          "against unbounded memory growth when events are produced faster "
+          "than they are consumed."));
+
 ConfigureFn(config_chan) {
   AnimBundle::init_type();
   AnimBundleNode::init_type();
@@ -111,6 +121,7 @@ ConfigureFn(config_chan) {
   AnimChannelScalarTable::init_type();
   AnimChannelScalarDynamic::init_type();
   AnimControl::init_type();
+  AnimEventScheduler::init_type();
   AnimGroup::init_type();
   AnimPreloadTable::init_type();
   BindAnimRequest::init_type();
