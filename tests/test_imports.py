@@ -256,6 +256,7 @@ def test_imports_direct_net():
     import direct.distributed.GridChild
     import direct.distributed.GridParent
     import direct.distributed.InterestWatcher
+    import direct.distributed.MapMarker
     import direct.distributed.MsgTypes
     import direct.distributed.MsgTypesCMU
     import direct.distributed.NetMessenger

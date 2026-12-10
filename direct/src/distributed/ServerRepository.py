@@ -167,6 +167,11 @@ class ServerRepository:
         # distributed objects assigned to each zone, globally.
         self.objectsByZoneId = {}
 
+        # Optional application hook that decides whether an authenticated
+        # client may read or publish objects in a zone.  It is called as
+        # authorizer(client, zoneId) and must fail closed when set.
+        self.interestZoneAuthorizer = None
+
         # The number of doId's to assign to each client.  Must remain
         # constant during server lifetime.
         self.doIdRange = _server_doid_range.value
@@ -206,6 +211,37 @@ class ServerRepository:
         setTcpHeaderSize(). """
         return self.qcr.getTcpHeaderSize()
 
+    def setInterestZoneAuthorizer(self, authorizer):
+        """Install the server-side authorization policy for zone interests.
+
+        ``authorizer`` is called as ``authorizer(client, zoneId)`` and must
+        return true only when the authenticated client may read and publish
+        objects in that zone.  Pass ``None`` to restore the legacy
+        unrestricted behaviour.
+
+        Client-supplied zone lists are requests, not capabilities.  This hook
+        is the authority that turns such a request into an actual interest.
+        """
+
+        if authorizer is not None and not callable(authorizer):
+            raise TypeError("authorizer must be callable or None")
+        self.interestZoneAuthorizer = authorizer
+
+    def isInterestZoneAllowed(self, client, zoneId):
+        """Return the authorization decision for one client/zone pair."""
+
+        authorizer = self.interestZoneAuthorizer
+        if authorizer is None:
+            return True
+        try:
+            return bool(authorizer(client, zoneId))
+        except Exception as error:
+            # Authorization is a security boundary: errors must not become
+            # accidental grants.
+            self.notify.warning(
+                "interest zone authorizer failed for client %s, zone %s: %s" %
+                (getattr(client, "doIdBase", "?"), zoneId, error))
+            return False
 
     def importModule(self, dcImports, moduleName, importSymbols):
         """ Imports the indicated moduleName and all of its symbols
@@ -436,6 +472,12 @@ class ServerRepository:
                 "Ignoring attempt to create invalid doId %s from client %s" % (doId, client.doIdBase))
             return
 
+        if not self.isInterestZoneAllowed(client, zoneId):
+            self.notify.warning(
+                "Ignoring attempt by client %s to create object %s in unauthorized zone %s" %
+                (client.doIdBase, doId, zoneId))
+            return
+
         dclass = self.dclassesByNumber[classId]
 
         object = client.objectsByDoId.get(doId)
@@ -591,6 +633,12 @@ class ServerRepository:
             self.notify.warning("Ignoring object location for %s: unknown" % (doId))
             return
 
+        if not self.isInterestZoneAllowed(client, zoneId):
+            self.notify.warning(
+                "Ignoring attempt by client %s to move object %s into unauthorized zone %s" %
+                (client.doIdBase, doId, zoneId))
+            return
+
         self.setObjectZone(client, object, zoneId)
 
     def setObjectZone(self, owner, object, zoneId):
@@ -679,7 +727,12 @@ class ServerRepository:
         zoneIds = set()
         while dgi.getRemainingSize() > 0:
             zoneId = dgi.getUint32()
-            zoneIds.add(zoneId)
+            if self.isInterestZoneAllowed(client, zoneId):
+                zoneIds.add(zoneId)
+            else:
+                self.notify.warning(
+                    "Ignoring unauthorized interest in zone %s from client %s" %
+                    (zoneId, client.doIdBase))
 
         client.explicitInterestZoneIds = zoneIds
         self.updateClientInterestZones(client)
@@ -689,7 +742,11 @@ class ServerRepository:
         zones to potentially change.  Recompute them. """
 
         origZoneIds = client.currentInterestZoneIds
-        newZoneIds = client.explicitInterestZoneIds | set(client.objectsByZoneId.keys())
+        newZoneIds = {
+            zoneId for zoneId in
+            (client.explicitInterestZoneIds | set(client.objectsByZoneId.keys()))
+            if self.isInterestZoneAllowed(client, zoneId)
+        }
         if origZoneIds == newZoneIds:
             # No change.
             return
@@ -741,7 +798,8 @@ class ServerRepository:
             #datagram.dumpHex(ostream)
 
         for client in self.zonesToClients.get(zoneId, []):
-            if client not in exceptionList:
+            if (client not in exceptionList and
+                    self.isInterestZoneAllowed(client, zoneId)):
                 if self.notify.getDebug():
                     self.notify.debug(
                         "  -> %s" % (client.doIdBase))
