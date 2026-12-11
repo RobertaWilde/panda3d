@@ -183,6 +183,8 @@ def test_imports_direct():
         import direct.showbase.VFSImporter
     import direct.showbase.WxGlobal
     import direct.showutil.BuildGeometry
+    import direct.showutil.CameraCollision
+    import direct.showutil.CameraCollisionMath
     import direct.showutil.Effects
     import direct.showutil.Rope
     import direct.showutil.TexMemWatcher
